@@ -1,0 +1,146 @@
+import turtle
+
+class Figure:
+    def __init__(self, x=0, y=0):
+        self.x = x
+        self.y = y
+        self.pen = turtle.Turtle()
+        self.pen.hideturtle()
+        self.pen.speed(0)
+        self.pen.pensize(3)
+
+    def setPosition(self, x, y):
+        self.x = x
+        self.y = y
+
+    def show(self):
+        self.draw("black")
+
+    def hide(self):
+        self.draw("white")
+
+    def draw(self, color):
+        pass
+
+
+class Cross(Figure):
+    def draw(self, color):
+        self.pen.pencolor(color)
+        self.pen.penup()
+        size = 30
+        self.pen.goto(self.x - size, self.y - size)
+        self.pen.pendown()
+        self.pen.goto(self.x + size, self.y + size)
+        self.pen.penup()
+        self.pen.goto(self.x - size, self.y + size)
+        self.pen.pendown()
+        self.pen.goto(self.x + size, self.y - size)
+
+
+class Nought(Figure):
+    def draw(self, color):
+        self.pen.pencolor(color)
+        self.pen.penup()
+        self.pen.goto(self.x, self.y - 35)
+        self.pen.pendown()
+        self.pen.circle(35)
+
+
+class Board(Figure):
+    def draw(self, color):
+        self.pen.pencolor(color)
+        self.pen.pensize(5)
+        for i in [-50, 50]:
+            # Вертикальні
+            self.pen.penup();
+            self.pen.goto(i, -150);
+            self.pen.pendown();
+            self.pen.goto(i, 150)
+            # Горизонтальні
+            self.pen.penup();
+            self.pen.goto(-150, i);
+            self.pen.pendown();
+            self.pen.goto(150, i)
+
+
+class TicTacToe:
+    def __init__(self):
+        self.screen = turtle.Screen()
+        self.screen.setup(400, 500)
+        self.screen.title("Хрестики-Нулики: Перемога")
+
+        self.board = Board()
+        self.board.show()
+
+        self.turn = "X"
+        self.cells = [None] * 9
+        self.game_over = False
+
+        # Для виводу тексту
+        self.messenger = turtle.Turtle()
+        self.messenger.hideturtle()
+        self.messenger.penup()
+
+        self.screen.onclick(self.handle_click)
+        self.screen.listen()
+
+    def check_winner(self):
+        win_coords = [
+            (0, 1, 2), (3, 4, 5), (6, 7, 8),  # Рядки
+            (0, 3, 6), (1, 4, 7), (2, 5, 8),  # Стовпці
+            (0, 4, 8), (2, 4, 6)  # Діагоналі
+        ]
+
+        for a, b, c in win_coords:
+            if self.cells[a] == self.cells[b] == self.cells[c] and self.cells[a] is not None:
+                return self.cells[a]  # Повертає 'X' або 'O'
+
+        if None not in self.cells:
+            return "Draw"  # Нічия
+        return None
+
+    def handle_click(self, x, y):
+        if self.game_over: return
+
+        # Перевірка меж поля
+        if abs(x) > 150 or abs(y) > 150: return
+
+        col = int((x + 150) // 100)
+        row = int((150 - y) // 100)
+        idx = row * 3 + col
+
+        if self.cells[idx] is None:
+            cell_x = -100 + col * 100
+            cell_y = 100 - row * 100
+
+            if self.turn == "X":
+                fig = Cross(cell_x, cell_y)
+                self.cells[idx] = "X"
+                self.turn = "O"
+            else:
+                fig = Nought(cell_x, cell_y)
+                self.cells[idx] = "O"
+                self.turn = "X"
+
+            fig.show()
+
+            # Перевірка стану після ходу
+            winner = self.check_winner()
+            if winner:
+                self.game_over = True
+                self.display_message(winner)
+
+    def display_message(self, winner):
+        self.messenger.goto(0, -190)
+        if winner == "Draw":
+            msg = "Нічия!"
+        else:
+            msg = f"Переміг гравець {winner}!"
+
+        self.messenger.write(msg, align="center", font=("Arial", 20, "bold"))
+        print(msg)
+
+
+if __name__ == "__main__":
+    game = TicTacToe()
+    turtle.done()
